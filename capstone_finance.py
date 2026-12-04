@@ -116,3 +116,158 @@ print(df.describe())
 df.to_csv("data/clean_data.csv", index=False)
 
 print("\nCleaning complete. Clean data saved.")
+
+
+# ==========================================================
+# 4. DESCRIPTIVE SUMMARY
+# ==========================================================
+
+print("\nDescriptive statistics:")
+print(df.describe())
+
+print("\nLoan counts by industry:")
+print(df["industry"].value_counts())
+
+
+# ==========================================================
+# 5. BUSINESS QUESTION 1
+# Is there a relationship between credit scores and interest rates?
+# ==========================================================
+
+print("\nQUESTION 1: Credit Scores and Interest Rates")
+
+# Calculate the correlation between credit scores and interest rates
+credit_interest = df[
+    ["credit_score", "interest_rate"]
+].corr()
+
+print("\nCorrelation results:")
+print(credit_interest)
+
+# Create a scatter plot
+plt.figure(figsize=(9, 6))
+
+sns.scatterplot(
+    data=df,
+    x="credit_score",
+    y="interest_rate",
+    alpha=0.5
+)
+
+plt.title("Credit Scores and Interest Rates")
+plt.xlabel("Credit Score")
+plt.ylabel("Interest Rate (%)")
+plt.tight_layout()
+
+plt.savefig("charts/credit_scores_interest_rates.png")
+plt.show()
+plt.close()
+
+# Review the correlation and chart, then write your finding.
+
+
+# ==========================================================
+# 6. BUSINESS QUESTION 2
+# Does loan status vary across different industries?
+# ==========================================================
+
+print("\nQUESTION 2: Loan Status by Industry")
+
+# Calculate the percentage of each loan status within each industry
+loan_status = pd.crosstab(
+    df["industry"],
+    df["loan_status"],
+    normalize="index"
+) * 100
+
+loan_status = loan_status.round(2)
+
+print("\nLoan status percentages by industry:")
+print(loan_status)
+
+# Create a stacked bar chart
+plt.figure(figsize=(10, 6))
+
+loan_status.plot(
+    kind="bar",
+    stacked=True,
+    figsize=(10, 6)
+)
+
+plt.title("Loan Status by Industry")
+plt.xlabel("Industry")
+plt.ylabel("Percentage of Loans")
+plt.xticks(rotation=45, ha="right")
+plt.legend(title="Loan Status")
+plt.tight_layout()
+
+plt.savefig("charts/loan_status_by_industry.png")
+plt.show()
+plt.close()
+
+# Review the percentages and chart, then write your finding.
+
+
+# ==========================================================
+# 7. BUSINESS QUESTION 3
+# Do some industries generate higher profits from their loans?
+# ==========================================================
+
+print("\nQUESTION 3: Average Profit by Industry")
+
+# Calculate average, median, and number of loans for each industry
+industry_profit = df.groupby("industry")["profit"].agg(
+    ["mean", "median", "count"]
+)
+
+industry_profit = industry_profit.sort_values(
+    "mean",
+    ascending=False
+)
+
+print("\nProfit results by industry:")
+print(industry_profit)
+
+# Create a bar chart
+plt.figure(figsize=(10, 6))
+
+industry_profit["mean"].plot(kind="bar")
+
+plt.title("Average Profit by Industry")
+plt.xlabel("Industry")
+plt.ylabel("Average Profit ($)")
+plt.xticks(rotation=45, ha="right")
+plt.tight_layout()
+
+plt.savefig("charts/average_profit_by_industry.png")
+plt.show()
+plt.close()
+
+# Review the results and chart, then write your finding.
+
+
+# ==========================================================
+# 8. SAVE RESULTS
+# ==========================================================
+
+# Save the analysis tables for later review
+credit_interest.to_csv("results/credit_interest.csv")
+loan_status.to_csv("results/loan_status.csv")
+industry_profit.to_csv("results/industry_profit.csv")
+
+print("\n====================================")
+print("CAPSTONE ANALYSIS COMPLETE")
+print("====================================")
+
+print("\nCleaned data saved:")
+print("data/clean_data.csv")
+
+print("\nAnalysis results saved:")
+print("results/credit_interest.csv")
+print("results/loan_status.csv")
+print("results/industry_profit.csv")
+
+print("\nCharts saved:")
+print("charts/credit_scores_interest_rates.png")
+print("charts/loan_status_by_industry.png")
+print("charts/average_profit_by_industry.png")
